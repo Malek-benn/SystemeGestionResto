@@ -7,189 +7,189 @@ import java.awt.*;
 
 public class ClientGUI extends JFrame {
 
+    // =========================
+    // MENU TABLE
+    // =========================
     public JTable table;
     public DefaultTableModel model;
-
     public JTextField txtQuantite = new JTextField();
+    public JButton btnCommander = new JButton("Ajouter au panier");
+    public JButton btnRefresh   = new JButton("Actualiser");
 
-    // BUTTONS
-    public JButton btnCommander =
-            new JButton("Ajouter au panier");
+    // =========================
+    // PANIER TABLE
+    // =========================
+    public JTable tablePanier;
+    public DefaultTableModel modelPanier;
+    public JButton btnRetirer = new JButton("✖ Retirer");
+    public JButton btnVider   = new JButton("🗑 Vider");
+    public JButton btnValider = new JButton("✔ Valider commande");
+    public JLabel  lblTotal   = new JLabel("Total : 0.000 DT");
 
-    public JButton btnValider =
-            new JButton("Valider commande");
-
-    public JButton btnRefresh =
-            new JButton("Actualiser");
+    // COLORS
+    Color bg      = new Color(245, 236, 220);
+    Color card    = new Color(255, 248, 240);
+    Color primary = new Color(153, 51, 0);
+    Color gold    = new Color(204, 153, 0);
+    Color green   = new Color(0, 120, 70);
 
     public ClientGUI() {
 
-        // =========================
-        // COLORS (Tunisian Theme)
-        // =========================
-
-        Color backgroundColor = new Color(245, 236, 220); // beige
-        Color cardColor = new Color(255, 248, 240);
-        Color primaryColor = new Color(153, 51, 0); // terracotta
-        Color accentColor = new Color(204, 153, 0); // gold
-
-        // =========================
-        // FRAME
-        // =========================
-
         setTitle("Dar El Medina - Menu Client");
-        setSize(900, 550);
+        setSize(1100, 620);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-        setLayout(new BorderLayout(15, 15));
+        setLayout(new BorderLayout(10, 10));
+        getContentPane().setBackground(bg);
 
-        getContentPane().setBackground(backgroundColor);
-
-        // =========================
-        // HEADER
-        // =========================
-
+        // ── HEADER ──────────────────────────────────────
         JPanel headerPanel = new JPanel();
-        headerPanel.setBackground(primaryColor);
+        headerPanel.setBackground(primary);
         headerPanel.setBorder(new EmptyBorder(15, 20, 15, 20));
+
+        JPanel textPanel = new JPanel();
+        textPanel.setBackground(primary);
+        textPanel.setLayout(new BoxLayout(textPanel, BoxLayout.Y_AXIS));
 
         JLabel title = new JLabel("DAR EL MEDINA");
         title.setForeground(Color.WHITE);
         title.setFont(new Font("Serif", Font.BOLD, 28));
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel subtitle = new JLabel("Menu Tunisien");
         subtitle.setForeground(new Color(255, 230, 180));
         subtitle.setFont(new Font("SansSerif", Font.ITALIC, 14));
-
-        JPanel textPanel = new JPanel();
-        textPanel.setBackground(primaryColor);
-        textPanel.setLayout(new BoxLayout(textPanel, BoxLayout.Y_AXIS));
-
-        title.setAlignmentX(Component.CENTER_ALIGNMENT);
         subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         textPanel.add(title);
         textPanel.add(subtitle);
-
         headerPanel.add(textPanel);
-
         add(headerPanel, BorderLayout.NORTH);
 
-        // =========================
-        // TABLE
-        // =========================
-
-        model = new DefaultTableModel(
-                new String[]{
-                        "ID",
-                        "Nom",
-                        "Description",
-                        "Prix"
-                },
-                0
-        );
-
-        table = new JTable(model);
-
-        // Hide ID column
-        table.getColumnModel().getColumn(0).setMinWidth(0);
-        table.getColumnModel().getColumn(0).setMaxWidth(0);
-        table.getColumnModel().getColumn(0).setWidth(0);
-
-        // Hide Description column
-        table.getColumnModel().getColumn(2).setMinWidth(0);
-        table.getColumnModel().getColumn(2).setMaxWidth(0);
-        table.getColumnModel().getColumn(2).setWidth(0);
-
-        // Table style
-        table.setRowHeight(35);
-        table.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        table.setSelectionBackground(primaryColor);
-        table.setSelectionForeground(Color.WHITE);
-        table.setGridColor(accentColor);
-
-        JTableHeader header = table.getTableHeader();
-        header.setBackground(primaryColor);
-        header.setForeground(Color.WHITE);
-        header.setFont(new Font("SansSerif", Font.BOLD, 15));
-
-        JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setBorder(new CompoundBorder(
-                new EmptyBorder(10, 20, 10, 20),
-                new LineBorder(accentColor, 2, true)
+        // ── MENU PANEL ──────────────────────────────────
+        JPanel menuPanel = new JPanel(new BorderLayout(5, 5));
+        menuPanel.setBackground(bg);
+        menuPanel.setBorder(new TitledBorder(
+            BorderFactory.createLineBorder(primary, 2),
+            "🍽 Menu Disponible",
+            TitledBorder.LEFT, TitledBorder.TOP,
+            new Font("SansSerif", Font.BOLD, 14), primary
         ));
 
-        add(scrollPane, BorderLayout.CENTER);
+        model = new DefaultTableModel(
+            new String[]{"ID", "Nom", "Description", "Prix"}, 0
+        ) {
+            public boolean isCellEditable(int r, int c) { return false; }
+        };
 
-        // =========================
-        // BOTTOM PANEL
-        // =========================
+        table = new JTable(model);
+        hideCol(table, 0);
+        hideCol(table, 2);
+        styleTable(table);
 
-        JPanel panelBas = new JPanel(new GridBagLayout());
-        panelBas.setBackground(backgroundColor);
-        panelBas.setBorder(new EmptyBorder(10, 20, 20, 20));
+        menuPanel.add(new JScrollPane(table), BorderLayout.CENTER);
 
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 10, 10, 10);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
+        // order bar
+        JPanel orderBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
+        orderBar.setBackground(bg);
 
-        JLabel lblQuantite = new JLabel("Quantité :");
-        lblQuantite.setFont(new Font("SansSerif", Font.BOLD, 14));
+        JLabel lblQty = new JLabel("Quantité :");
+        lblQty.setFont(new Font("SansSerif", Font.BOLD, 13));
 
-        txtQuantite.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        txtQuantite.setPreferredSize(new Dimension(120, 35));
-        txtQuantite.setBorder(new LineBorder(accentColor, 1, true));
+        txtQuantite.setPreferredSize(new Dimension(80, 32));
+        txtQuantite.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        txtQuantite.setBorder(new LineBorder(gold, 1, true));
 
-        styleButton(btnRefresh, accentColor, primaryColor);
-        styleButton(btnCommander, primaryColor, Color.WHITE);
-        styleButton(btnValider, new Color(0, 120, 70), Color.WHITE);
+        styleButton(btnRefresh,   gold,    primary);
+        styleButton(btnCommander, primary, Color.WHITE);
 
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        panelBas.add(lblQuantite, gbc);
+        orderBar.add(lblQty);
+        orderBar.add(txtQuantite);
+        orderBar.add(btnRefresh);
+        orderBar.add(btnCommander);
 
-        gbc.gridx = 1;
-        panelBas.add(txtQuantite, gbc);
+        menuPanel.add(orderBar, BorderLayout.SOUTH);
 
-        gbc.gridx = 2;
-        panelBas.add(btnRefresh, gbc);
+        // ── PANIER PANEL ────────────────────────────────
+        JPanel panierPanel = new JPanel(new BorderLayout(5, 5));
+        panierPanel.setBackground(bg);
+        panierPanel.setBorder(new TitledBorder(
+            BorderFactory.createLineBorder(gold, 2),
+            "🛒 Mon Panier",
+            TitledBorder.LEFT, TitledBorder.TOP,
+            new Font("SansSerif", Font.BOLD, 14), gold.darker()
+        ));
 
-        gbc.gridx = 3;
-        panelBas.add(btnCommander, gbc);
+        modelPanier = new DefaultTableModel(
+            new String[]{"platId", "Plat", "Qté", "Prix unit.", "Sous-total"}, 0
+        ) {
+            public boolean isCellEditable(int r, int c) { return false; }
+        };
 
-        gbc.gridx = 4;
-        panelBas.add(btnValider, gbc);
+        tablePanier = new JTable(modelPanier);
+        hideCol(tablePanier, 0);
+        styleTable(tablePanier);
 
-        add(panelBas, BorderLayout.SOUTH);
+        panierPanel.add(new JScrollPane(tablePanier), BorderLayout.CENTER);
 
+        // total + buttons
+        JPanel panierSouth = new JPanel(new BorderLayout());
+        panierSouth.setBackground(bg);
+
+        lblTotal.setFont(new Font("SansSerif", Font.BOLD, 15));
+        lblTotal.setForeground(primary);
+        lblTotal.setBorder(new EmptyBorder(6, 10, 6, 10));
+
+        JPanel panierBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 6));
+        panierBtns.setBackground(bg);
+        styleButton(btnRetirer, new Color(180, 60, 60), Color.WHITE);
+        styleButton(btnVider,   Color.DARK_GRAY,        Color.WHITE);
+        styleButton(btnValider, green,                  Color.WHITE);
+        panierBtns.add(btnRetirer);
+        panierBtns.add(btnVider);
+        panierBtns.add(btnValider);
+
+        panierSouth.add(lblTotal,   BorderLayout.WEST);
+        panierSouth.add(panierBtns, BorderLayout.EAST);
+        panierPanel.add(panierSouth, BorderLayout.SOUTH);
+
+        // ── SPLIT HORIZONTAL ────────────────────────────
+        JSplitPane split = new JSplitPane(
+            JSplitPane.HORIZONTAL_SPLIT, menuPanel, panierPanel
+        );
+        split.setDividerLocation(560);
+        split.setResizeWeight(0.55);
+        split.setBorder(new EmptyBorder(8, 8, 8, 8));
+
+        add(split, BorderLayout.CENTER);
         setVisible(true);
     }
 
-    // =========================
-    // BUTTON STYLE METHOD
-    // =========================
+    // ── HELPERS ─────────────────────────────────────────
+    private void styleButton(JButton btn, Color bg, Color fg) {
+        btn.setBackground(bg);
+        btn.setForeground(fg);
+        btn.setFocusPainted(false);
+        btn.setFont(new Font("SansSerif", Font.BOLD, 13));
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btn.setBorder(new EmptyBorder(9, 16, 9, 16));
+    }
 
-    private void styleButton(
-            JButton button,
-            Color bgColor,
-            Color textColor
-    ) {
+    private void styleTable(JTable t) {
+        t.setRowHeight(32);
+        t.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        t.setSelectionBackground(primary);
+        t.setSelectionForeground(Color.WHITE);
+        t.setGridColor(gold);
+        JTableHeader h = t.getTableHeader();
+        h.setBackground(primary);
+        h.setForeground(Color.WHITE);
+        h.setFont(new Font("SansSerif", Font.BOLD, 13));
+    }
 
-        button.setBackground(bgColor);
-        button.setForeground(textColor);
-
-        button.setFocusPainted(false);
-
-        button.setFont(
-                new Font("SansSerif", Font.BOLD, 14)
-        );
-
-        button.setCursor(
-                new Cursor(Cursor.HAND_CURSOR)
-        );
-
-        button.setBorder(
-                new EmptyBorder(10, 18, 10, 18)
-        );
+    private void hideCol(JTable t, int col) {
+        t.getColumnModel().getColumn(col).setMinWidth(0);
+        t.getColumnModel().getColumn(col).setMaxWidth(0);
+        t.getColumnModel().getColumn(col).setWidth(0);
     }
 }

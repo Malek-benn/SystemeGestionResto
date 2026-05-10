@@ -82,27 +82,37 @@ public class LigneCommandeDAO {
     }
 
     public List<LigneCommande> findByCommandeId(int commandeId) {
+
         List<LigneCommande> liste = new ArrayList<>();
+
+        String sql =
+                "SELECT * FROM ligne_commande WHERE commande_id=?";
+
         try {
-            String sql = "SELECT * FROM ligne_commande WHERE commande_id=?";
-            PreparedStatement ps = cn.prepareStatement(sql);
+
+            PreparedStatement ps =
+                    cn.prepareStatement(sql);
+
             ps.setInt(1, commandeId);
 
             ResultSet rs = ps.executeQuery();
 
-            while (rs.next()) {
+            while(rs.next()) {
+
                 LigneCommande lc = new LigneCommande(
-                    rs.getInt("commande_id"),
-                    rs.getInt("plat_id"),
-                    rs.getInt("quantite"),
-                    rs.getBigDecimal("prix_unitaire")
+                        rs.getInt("commande_id"),
+                        rs.getInt("plat_id"),
+                        rs.getInt("quantite"),
+                        rs.getBigDecimal("prix_unitaire")
                 );
+
                 liste.add(lc);
             }
 
-        } catch (Exception e) {
+        } catch(Exception e) {
             e.printStackTrace();
         }
+
         return liste;
     }
 }
